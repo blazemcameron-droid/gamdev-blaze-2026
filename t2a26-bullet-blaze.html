@@ -1,14 +1,10 @@
-
 <!DOCTYPE html>
 <html>
 <head>
-    <title>t2a26-Shooter</title>
-
-    <style>
+<style>
         body {
             font-family: Arial, sans-serif;
         }
-
         #gameArea {
             position: relative;
             width: 800px;
@@ -17,33 +13,27 @@
             overflow: hidden;
             background: #eee;
         }
-
         #gameArea img {
             position: absolute;
             width: 70px;
             height: 70px;
         }
-
         #myImg01 {
             left: 20px;
             top: 190px;
         }
-
         #myImg02 {
             left: 350px;
             top: 190px;
         }
-
         #myImg03 {
             left: 550px;
             top: 190px;
         }
-
         #myImg04 {
             left: 700px;
             top: 400px;
         }
-
         .bullet {
             position: absolute;
             width: 15px;
@@ -52,28 +42,21 @@
             background: yellow;
             pointer-events: none;
         }
-
         button {
             padding: 6px 12px;
             cursor: pointer;
         }
     </style>
 </head>
-
 <body>
-
 <h1>t2a26-Shooter</h1>
-
 <input id="myText01" type="text"
-       value="Score: 10" size="40" readonly>
-
-<br><br>
+       value="Score: 10" size="40" readonly><br><br>
 
 <button onclick="myMove(10,0)">Right</button>
 <button onclick="myMove(-10,0)">Left</button>
 <button onclick="myMove(0,-10)">Up</button>
 <button onclick="myMove(0,10)">Down</button>
-
 <button
     id="shootButton"
     onmousedown="myStartShooting()"
@@ -83,43 +66,27 @@
     ontouchend="myStopShooting()">
     Hold to Shoot
 </button>
-
-<button onclick="myRestart()">Restart</button>
-
-<br><br>
-
+<button onclick="myRestart()">Restart</button><br><br>
 <div id="gameArea">
-
-    <img id="myImg01"
+<img id="myImg01"
          src="https://static.wikia.nocookie.net/henrystickmin/images/b/b5/Henry_Shoot_Toaster.PNG.jpg/revision/latest?cb=20240410101655">
-
     <img id="myImg02"
          src="https://static.wikia.nocookie.net/henrystickmin/images/b/bd/Ed_Roberts_EtP.png/revision/latest?cb=20220722094006">
-
     <img id="myImg03"
          src="https://static.wikia.nocookie.net/henrystickmin/images/3/3b/Samuel_Mundy_ItA.png/revision/latest?cb=20220901160456">
-
     <img id="myImg04"
          src="https://static.wikia.nocookie.net/henrystickmin/images/6/63/Charles_Calvin_CtM.png/revision/latest?cb=20231125112518">
-
     <div id="bulletContainer"></div>
-
 </div>
-
 <script>
-
-// GAME VARIABLES
-
 const MAX_BULLETS = 20;
 const BULLET_SPEED = 10;
 const SHOOT_DELAY = 1000;
-
 let myScore = 10;
 let myGameOver = false;
 let myShootTimer = null;
 let myBullets = [];
 let enemy2Defeated = false;
-
 const player = document.getElementById('myImg01');
 const enemy1 = document.getElementById('myImg02');
 const enemy2 = document.getElementById('myImg03');
@@ -127,26 +94,15 @@ const enemy3 = document.getElementById('myImg04');
 
 const gameArea = document.getElementById('gameArea');
 const bulletContainer = document.getElementById('bulletContainer');
-
-
-// CREATE 20 REUSABLE BULLETS
-
 function myCreateBullets() {
-
     bulletContainer.innerHTML = '';
     myBullets = [];
-
     for (let i = 0; i < MAX_BULLETS; i++) {
-
         let element = document.createElement('div');
-
         element.className = 'bullet';
-
         element.style.left = '-100px';
         element.style.top = '-100px';
-
         bulletContainer.appendChild(element);
-
         myBullets.push({
             element: element,
             active: false,
@@ -154,15 +110,9 @@ function myCreateBullets() {
         });
     }
 }
-
-
-// COLLISION DETECTION
-
 function myBulletHit(bullet, enemy) {
-
     let a = bullet.getBoundingClientRect();
     let b = enemy.getBoundingClientRect();
-
     return (
         a.right > b.left &&
         a.left < b.right &&
@@ -170,12 +120,9 @@ function myBulletHit(bullet, enemy) {
         a.top < b.bottom
     );
 }
-
 function myHitOther(id1, id2) {
-
     let a = document.getElementById(id1).getBoundingClientRect();
     let b = document.getElementById(id2).getBoundingClientRect();
-
     return (
         a.right > b.left &&
         a.left < b.right &&
@@ -183,253 +130,136 @@ function myHitOther(id1, id2) {
         a.top < b.bottom
     );
 }
-
-
-// PLAYER MOVEMENT
-
 function myMove(x, y) {
-
     if (myGameOver) return;
-
     let newX = Math.max(0, Math.min(730, player.offsetLeft + x));
     let newY = Math.max(0, Math.min(430, player.offsetTop + y));
-
     player.style.left = newX + 'px';
     player.style.top = newY + 'px';
-
     myCheckHit();
 }
-
-
-// UPDATE SCORE
-
 function myUpdateScore() {
 
     document.getElementById('myText01').value =
         'Score: ' + myScore;
 }
-
-
-// SHOOT ONE BULLET
-
 function myShoot() {
-
     if (myGameOver) return;
-
-    // Find an available bullet.
     let bullet = myBullets.find(b => !b.active);
-
-    // Maximum of 20 bullets at once.
     if (!bullet) return;
-
     bullet.active = true;
-
     bullet.element.style.left =
         (player.offsetLeft + 70) + 'px';
-
     bullet.element.style.top =
         (player.offsetTop + 30) + 'px';
-
     bullet.timer = setInterval(function() {
-
         if (myGameOver) {
             myResetBullet(bullet);
             return;
         }
-
         bullet.element.style.left =
             (bullet.element.offsetLeft + BULLET_SPEED) + 'px';
-
-        // Check for enemy collision.
         if (!enemy2Defeated &&
             myBulletHit(bullet.element, enemy2)) {
-
             myResetBullet(bullet);
             myDefeatEnemy2();
             return;
         }
-
-        // Remove bullet when it leaves the game.
         if (bullet.element.offsetLeft > gameArea.clientWidth) {
             myResetBullet(bullet);
         }
-
     }, 20);
 }
-
-
-// RESET BULLET
-
 function myResetBullet(bullet) {
-
     clearInterval(bullet.timer);
-
     bullet.timer = null;
     bullet.active = false;
-
     bullet.element.style.left = '-100px';
     bullet.element.style.top = '-100px';
 }
-
-
-// AUTOMATIC SHOOTING
-
 function myStartShooting() {
-
     if (myGameOver || myShootTimer !== null) return;
-
-    // Fire immediately.
     myShoot();
-
-    // Then fire once every second.
     myShootTimer = setInterval(function() {
-
         myShoot();
-
     }, SHOOT_DELAY);
 }
-
-
 function myStopShooting() {
-
     clearInterval(myShootTimer);
     myShootTimer = null;
 }
-
-
-// ENEMY DEFEATED
-
 function myDefeatEnemy2() {
-
     if (enemy2Defeated) return;
-
     enemy2Defeated = true;
-
     enemy2.style.display = 'none';
-
     myScore++;
-
     myUpdateScore();
 }
-
-
-// CHECK ALL COLLISIONS
-
 function myCheckHit() {
-
     if (myGameOver) return;
-
-    // Player touches enemy 1.
     if (enemy1.style.display !== 'none' &&
         myHitOther('myImg01', 'myImg02')) {
-
         myScore--;
         player.style.left = '20px';
         myUpdateScore();
     }
-
-    // Player touches enemy 2.
     if (!enemy2Defeated &&
         myHitOther('myImg01', 'myImg03')) {
-
         myScore--;
         player.style.left = '20px';
         myUpdateScore();
     }
-
-    // Player reaches final enemy.
     if (myHitOther('myImg01', 'myImg04')) {
-
         myEndGame('You Win!');
         return;
     }
-
-    // Lose condition.
     if (myScore <= 0) {
-
         myEndGame('You Lose!');
     }
 }
-
-
-// GAME OVER
-
 function myEndGame(message) {
-
     if (myGameOver) return;
-
     myGameOver = true;
-
     myStopShooting();
-
     myBullets.forEach(function(bullet) {
         myResetBullet(bullet);
     });
-
     document.getElementById('myText01').value = message;
-
     alert(message);
 }
-
-
-// KEYBOARD CONTROLS
-
 document.addEventListener('keydown', function(event) {
-
     let key = event.key.toLowerCase();
-
     if (key.startsWith('arrow') || key === ' ') {
         event.preventDefault();
     }
-
     if (myGameOver) return;
-
     if (key === 'd' || key === 'arrowright') myMove(10, 0);
     if (key === 'a' || key === 'arrowleft') myMove(-10, 0);
     if (key === 'w' || key === 'arrowup') myMove(0, -10);
     if (key === 's' || key === 'arrowdown') myMove(0, 10);
-
     if (key === ' ' && !event.repeat) {
         myStartShooting();
     }
-
 });
-
 document.addEventListener('keyup', function(event) {
-
     if (event.key === ' ') {
         myStopShooting();
     }
-
 });
-
-
-// PREVENT STUCK SHOOTING WHEN WINDOW LOSES FOCUS
-
 window.addEventListener('blur', myStopShooting);
-
-
-// RESTART GAME
-
 function myRestart() {
-
     myStopShooting();
-
     myBullets.forEach(function(bullet) {
         myResetBullet(bullet);
     });
-
     myScore = 10;
     myGameOver = false;
     enemy2Defeated = false;
-
     player.style.left = '20px';
     player.style.top = '190px';
-
     enemy1.style.display = 'block';
     enemy2.style.display = 'block';
     enemy3.style.display = 'block';
-
     myUpdateScore();
 }
 myCreateBullets();
