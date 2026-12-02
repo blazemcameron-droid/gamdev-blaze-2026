@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html><head><style>
+  body {
+    background-repeat: repeat;
+    background-size: 80%;
+  }
+  img {
+    position: absolute;
+    width: 100px;
+    height: 80px;
+  }
+</style></head>
+<body id="myBody" background="myBackground01.jpg">
+<h6>Version 0.1.1-5</h6>
+<h1 align="center">t2a28-Bounce</h1><script>
+// Global variables
+let myGlobalX = 0;
+let myClock;
+let myTimer01;
+let myTimer02;
+let myHorizontalSpeed = 10;
+let myVerticalSpeed = 6;
+// Collision detection
+function myHitOther(my1, my2) {
+  let img1 = document.getElementById(my1);
+  let img2 = document.getElementById(my2);
+  let left1 = img1.offsetLeft;
+  let right1 = left1 + img1.offsetWidth;
+  let top1 = img1.offsetTop;
+  let bottom1 = top1 + img1.offsetHeight;
+  let left2 = img2.offsetLeft;
+  let right2 = left2 + img2.offsetWidth;
+  let top2 = img2.offsetTop;
+  let bottom2 = top2 + img2.offsetHeight;
+  return (
+    right1 >= left2 &&
+    bottom1 >= top2 &&
+    left1 <= right2 &&
+    top1 <= bottom2
+  );
+}
+// Stop movement timers
+function myStopTimers() {
+  clearInterval(myTimer01);
+  clearInterval(myTimer02);
+}
+// Check collisions and boundaries
+function myCheckHit() {
+  let myImg = document.getElementById('myImg01');
+  // YOU WIN!
+  if (myHitOther('myImg01', 'myImg02')) {
+    myStopTimers();
+    alert('You Win, now go to the next level');
+    myImg.style.left = '20px';
+    location.href = 'https://www.google.ca';
+    return;
+  }
+  // Window boundaries
+  let maxX = window.innerWidth - myImg.offsetWidth;
+  let maxY = window.innerHeight - myImg.offsetHeight;
+  let currentX = myImg.offsetLeft;
+  let currentY = myImg.offsetTop;
+  // Far right bounce
+  if (currentX >= maxX) {
+    myImg.style.left = maxX + 'px';
+    myHorizontalSpeed = -Math.abs(myHorizontalSpeed);
+  }
+  // Far left bounce
+  if (currentX <= 0) {
+    myImg.style.left = '0px';
+    myHorizontalSpeed = Math.abs(myHorizontalSpeed);
+  }
+  // Bottom bounce
+  if (currentY >= maxY) {
+    myImg.style.top = maxY + 'px';
+    myVerticalSpeed = -Math.abs(myVerticalSpeed);
+  }
+  // Top bounce
+  if (currentY <= 0) {
+    myImg.style.top = '0px';
+    myVerticalSpeed = Math.abs(myVerticalSpeed);
+  }
+}
+// Move horizontally
+function myMoveRight() {
+  myStopTimers();
+  myTimer01 = setInterval(function() {
+    let myImg = document.getElementById('myImg01');
+    myImg.style.left =
+      (myImg.offsetLeft + myHorizontalSpeed) + 'px';
+    myCheckHit();
+  }, 50);
+}
+// Move vertically
+function myMoveDown() {
+  myStopTimers();
+  myTimer02 = setInterval(function() {
+    let myImg = document.getElementById('myImg01');
+    myImg.style.top =
+      (myImg.offsetTop + myVerticalSpeed) + 'px';
+    myCheckHit();
+  }, 50);
+}
+// Move background left
+function myBackgroundLeft() {
+  clearInterval(myClock);
+  myClock = setInterval(function() {
+    myGlobalX -= 5;
+    document.getElementById('myBody')
+      .style.backgroundPosition = myGlobalX + 'px 0px';
+
+  }, 100);
+}
+</script>
+<input type="button" value="Auto Background Left" onclick="myBackgroundLeft()">
+<input type="button" value="Auto Right" onclick="myMoveRight()">
+<input type="button" value="Auto Down" onclick="myMoveDown()">
+<img id="myImg01" src="myImgNew.jpg" style="left:50px; top:190px; z-index:2;">
+<img id="myImg02" src="myImgNew.jpg" style="left:350px; top:390px; z-index:1;">
+</body></html>
