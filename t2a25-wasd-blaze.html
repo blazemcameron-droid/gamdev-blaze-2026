@@ -1,80 +1,65 @@
+<!DOCTYPE html>
+<html><head><style>
+body{background-image:url("myBackground01.jpg");background-repeat:repeat;background-size:80%;overflow:hidden}
+h1{text-align:center;color:yellow}
+#myText01{width:350px}
+img{position:absolute;width:100px;height:80px}
+button{padding:8px 15px;margin:3px}
+</style></head><body id="myBody">
+<h1>t2a25-WASD</h1>
+<input id="myText01" type="text" value="Score: 10" size="50" readonly><br><br>
+<button onclick="startBackground()">Auto Background Left</button>
+<button onclick="movePlayer(-10,0)">Left</button>
+<button onclick="movePlayer(10,0)">Right</button>
+<button onclick="movePlayer(0,-10)">Up</button>
+<button onclick="movePlayer(0,10)">Down</button><br><br>
+<img id="myImg01" src="https://static.wikia.nocookie.net/among-us-wiki/images/3/34/Lime.png/revision/latest?cb=20211122214729" style="left:50px;top:190px">
+<img id="myImg02" src="https://static.wikia.nocookie.net/among-us-wiki/images/1/1d/Red_as_the_Impostor_during_the_tongue_kill.png/revision/latest?cb=20230405145826" style="left:350px;top:190px">
+<img id="myImg03" src="https://static.wikia.nocookie.net/among-us-wiki/images/0/03/Cyan%27s_Mini_Crewmate.png/revision/latest?cb=20210825235041" style="left:500px;top:190px">
+<img id="myImg04" src="https://static.wikia.nocookie.net/among-us-wiki/images/d/de/Single_D20_Black.png/revision/latest/scale-to-width-down/1000?cb=20210219173250" style="left:500px;top:400px">
 <script>
-   let myGlobalX = 0
-   let myClock
-   let myScore = 10
+let myGlobalX=0,myClock=null,myScore=10,gameOver=false;
+const player=document.getElementById('myImg01');
+const feedback=document.getElementById('myText01');
+let hit02=false,hit03=false,hit04=false;
 function myHitOther(my1,my2){
-   left1   = parseInt(document.getElementById(my1).style.left)
-   right1  = left1 + parseInt(document.getElementById(my1).style.width)
-   top1    = parseInt(document.getElementById(my1).style.top)   
-   bottom1 = top1   + parseInt(document.getElementById(my1).style.height)
-   left2   = parseInt(document.getElementById(my2).style.left)
-   right2  = left2 + parseInt(document.getElementById(my2).style.width)
-   top2    = parseInt(document.getElementById(my2).style.top)   
-   bottom2 = top2   + parseInt(document.getElementById(my2).style.height)
-   if ((right1  >=  left2  ) &&      	   
-       (bottom1 >=  top2   ) &&
-       (left1   <=  right2 ) &&
-       (top1    <=  bottom2) ){
-       return true
-   }
-}
+const obj1=document.getElementById(my1),obj2=document.getElementById(my2);
+const left1=obj1.offsetLeft,right1=left1+obj1.offsetWidth,top1=obj1.offsetTop,bottom1=top1+obj1.offsetHeight;
+const left2=obj2.offsetLeft,right2=left2+obj2.offsetWidth,top2=obj2.offsetTop,bottom2=top2+obj2.offsetHeight;
+return right1>left2&&bottom1>top2&&left1<right2&&top1<bottom2; }
 function myCheckHit(){
-   document.all.myText01.value = myScore  // show the present score
-
-   if ( myHitOther('myImg01','myImg02') ){
-      document.getElementById('myImg01').style.left = '20px'
-      document.all.myText01.value = 'You hit myImg02'  
-      myScore -= 1
-   }   
-   if ( myHitOther('myImg01','myImg03') ){
-     alert('you lose')
-      document.getElementById('myImg01').style.left = '20px'
-      document.all.myText01.value = 'You hit myImg03'  
-      myScore -= 1
-   }
-   if (myScore <= 0){
-    document.all.myText01.value = 'You Lose scrore at zero!'  
-    alert('Sorry you lose')
-    location.reload()
-   }
-   if ( myHitOther('myImg01','myImg04') ){
-      document.all.myText01.value = 'You hit myImg04 and you win the game!'  
-       alert('You Win, now go to the next level')
-      document.getElementById('myImg01').style.left = '20px'
-      location = 'https://www.google.ca'
-   }
-}
-</script>
-<body id="myBody" style="background-repeat:repeat; background-size: 80%" background="myBackground01.jpg"  onkeydown="{
-   document.all.myText01.value = event.key
-   if (event.key == 'd') {  // d = go right
-     document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
-   }
-   if (event.key == 's') {   // s = go down
-      document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
-   }
-myCheckHit()
-}">
-<h1 align=center><font color=Yellow>t2a25-wasd-score-fred.html</font></h1>
-<input id="myText01" type=text value="" size=50 placeholder="Feedback here"><br>
-<input type=button value="Auto Background Left" onclick="{
-  clearInterval(myClock)
-  let myTemp = '100px 0px'
-  myClock = setInterval(function(){
-      myGlobalX -= 5
-      myTemp =  myGlobalX + 'px 0px'
-      document.getElementById('myBody').style.backgroundPosition = myTemp
-  }, 100) 
-}">
-<input type=button value="Right" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
-  document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
-  myCheckHit()
-}">
-<input type=button value="Down" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
-  document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
-  myCheckHit()
-}"><br><br>
-<img id="myImg01" src="https://static.wikia.nocookie.net/among-us-wiki/images/3/34/Lime.png/revision/latest?cb=20211122214729"  style="position:absolute; width:100px; height:80px; left: 50px; top:190px;">
-<img id="myImg02" src="https://static.wikia.nocookie.net/among-us-wiki/images/1/1d/Red_as_the_Impostor_during_the_tongue_kill.png/revision/latest?cb=20230405145826"  style="position:absolute; width:100px; height:80px; left:350px; top:190px;">
-<img id="myImg03" src="https://static.wikia.nocookie.net/among-us-wiki/images/0/03/Cyan%27s_Mini_Crewmate.png/revision/latest?cb=20210825235041"  style="position:absolute; width:100px; height:80px; left:500px; top:190px;">
-<img id="myImg04" src="https://static.wikia.nocookie.net/among-us-wiki/images/d/de/Single_D20_Black.png/revision/latest/scale-to-width-down/1000?cb=20210219173250"  style="position:absolute; width:100px; height:80px; left:500px; top:400px;">
+if(gameOver)return;
+if(myHitOther('myImg01','myImg02')){
+if(!hit02){myScore--;hit02=true;player.style.left='50px';feedback.value='You hit myImg02!';}
+}else{hit02=false;}
+if(myHitOther('myImg01','myImg03')){
+if(!hit03){myScore--;hit03=true;player.style.left='50px';feedback.value='You hit myImg03!';}
+}else{hit03=false;}
+if(myScore<=0){
+gameOver=true;feedback.value='You Lose! Score is zero!';alert('Sorry, you lose!');location.reload();return; }
+if(myHitOther('myImg01','myImg04')){
+if(!hit04){gameOver=true;feedback.value='You hit myImg04! You win!';alert('You Win! Now go to the next level!');location.href='https://www.google.ca';return;}
+}else{hit04=false;}
+feedback.value='Score: '+myScore; }
+function movePlayer(x,y){
+if(gameOver)return;
+let newLeft=player.offsetLeft+x,newTop=player.offsetTop+y;
+newLeft=Math.max(0,Math.min(window.innerWidth-player.offsetWidth,newLeft));
+newTop=Math.max(0,Math.min(window.innerHeight-player.offsetHeight,newTop));
+player.style.left=newLeft+'px';player.style.top=newTop+'px';myCheckHit(); }
+document.addEventListener('keydown',function(event){
+const key=event.key.toLowerCase();
+if(['w','a','s','d'].includes(key))event.preventDefault();
+if(key==='a')movePlayer(-10,0);
+if(key==='d')movePlayer(10,0);
+if(key==='w')movePlayer(0,-10);
+if(key==='s')movePlayer(0,10); });
+function startBackground(){
+clearInterval(myClock);
+myClock=setInterval(function(){
+if(gameOver){clearInterval(myClock);return;}
+myGlobalX-=5;
+document.getElementById('myBody').style.backgroundPosition=myGlobalX+'px 0px';
+},100); }
+window.addEventListener('beforeunload',function(){clearInterval(myClock);});
+</script></body></html>
