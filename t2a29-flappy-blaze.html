@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body {
+    background-color: skyblue;
+    background-image: linear-gradient(skyblue, lightblue);
+    background-repeat: repeat;
+    overflow: hidden;
+    font-family: Arial;
+}
+h1 {
+    color: red;
+    text-align: center;
+}
+#gameArea {
+    position: relative;
+    width: 900px;
+    height: 500px;
+    margin: auto;
+    overflow: hidden;
+    border: 3px solid black;
+    background: linear-gradient(skyblue 70%, lightgreen 70%);
+}
+.character {
+    position: absolute;
+    font-size: 55px;
+    width: 65px;
+    height: 65px;
+    text-align: center;
+    line-height: 65px;
+}
+.obstacle {
+    position: absolute;
+    background: green;
+    border: 2px solid darkgreen;
+}
+#myImg01 {
+    left: 50px;
+    top: 190px;
+}
+#myImg02 {
+    left: 350px;
+    top: 90px;
+    width: 30px;
+    height: 200px;
+}
+#myImg03 {
+    left: 550px;
+    top: 350px;
+    width: 200px;
+    height: 25px;
+}
+#myImg04 {
+    left: 820px;
+    top: 400px;
+}
+#gameMessage {
+    text-align: center;
+    font-size: 22px;
+    color: darkblue;
+    font-weight: bold;
+}
+</style>
+</head>
+<body id="myBody" onload="myAuto()">
+<h1>t2a29-Flappy</h1>
+<p id="gameMessage">Press Space or click to jump! Avoid the obstacles!</p>
+<div id="gameArea">
+    <div id="myImg01" class="character">🐦</div>
+    <div id="myImg02" class="obstacle"></div>
+    <div id="myImg03" class="obstacle"></div>
+    <div id="myImg04" class="character">🏆</div>
+</div><br>
+<center>
+    <button onclick="myJumpUp()">Jump</button>
+    <button onclick="myMoveRight()">Right</button>
+    <button onclick="myMoveDown()">Down</button>
+    <button onclick="myRestart()">Restart</button>
+    <button onclick="myBackgroundLeft()">Auto Background Left</button>
+</center>
+<script>
+let myClock;
+let myBackgroundClock;
+let myGravity = 0.5;
+let myJump = -9;
+let myVelocity = 0;
+let myGameOver = false;
+let myGlobalX = 0;
+let myObstacleSpeed = 4;
+function myPlayer() {
+    return document.getElementById('myImg01');
+}
+function myHitOther(my1, my2) {
+    let one = document.getElementById(my1);
+    let two = document.getElementById(my2);
+    let r1 = one.getBoundingClientRect();
+    let r2 = two.getBoundingClientRect();
+    return (
+        r1.right >= r2.left &&
+        r1.left <= r2.right &&
+        r1.bottom >= r2.top &&
+        r1.top <= r2.bottom
+    );
+}
+function myJumpUp() {
+    if (!myGameOver) {
+        myVelocity = myJump;
+    }
+}
+function myMoveRight() {
+    if (myGameOver) return;
+    let player = myPlayer();
+    player.style.left = (player.offsetLeft + 10) + 'px';
+    myCheckHit();
+}
+function myMoveDown() {
+    if (myGameOver) return;
+    let player = myPlayer();
+    player.style.top = (player.offsetTop + 10) + 'px';
+    myCheckHit();
+}
+function myMoveObstacles() {
+    let obstacle1 = document.getElementById('myImg02');
+    let obstacle2 = document.getElementById('myImg03');
+    obstacle1.style.left =
+        (obstacle1.offsetLeft - myObstacleSpeed) + 'px';
+    obstacle2.style.left =
+        (obstacle2.offsetLeft - myObstacleSpeed) + 'px';
+    if (obstacle1.offsetLeft < -obstacle1.offsetWidth) {
+        obstacle1.style.left = '900px';
+    }
+    if (obstacle2.offsetLeft < -obstacle2.offsetWidth) {
+        obstacle2.style.left = '1100px';
+    }
+}
+function myDoGravity() {
+    if (myGameOver) return;
+    let player = myPlayer();
+    myVelocity += myGravity;
+    player.style.top =
+        (player.offsetTop + myVelocity) + 'px';
+    if (player.offsetTop < 0) {
+        player.style.top = '0px';
+        myVelocity = 0;
+    }
+    if (player.offsetTop > 435) {
+        myGameOver = true;
+        document.getElementById('gameMessage').innerHTML =
+            'Game Over! Press Restart.';
+        return;
+    }
+    myCheckHit();
+}
+function myCheckHit() {
+    if (myGameOver) return;
+    if (
+        myHitOther('myImg01', 'myImg02') ||
+        myHitOther('myImg01', 'myImg03')
+    ) {
+        myGameOver = true;
+        document.getElementById('gameMessage').innerHTML =
+            'You hit an obstacle! Press Restart.';
+        return;
+    }
+    if (myHitOther('myImg01', 'myImg04')) {
+        myGameOver = true;
+        clearInterval(myClock);
+        document.getElementById('gameMessage').innerHTML =
+            'YOU WIN! Great job!';
+    }
+}
+function myAuto() {
+    clearInterval(myClock);
+    myGameOver = false;
+    myClock = setInterval(function() {
+        if (myGameOver) return;
+        myDoGravity();
+        myMoveObstacles();
+    }, 30);
+}
+function myBackgroundLeft() {
+    clearInterval(myBackgroundClock);
+    myBackgroundClock = setInterval(function() {
+        myGlobalX -= 5;
+        document.getElementById('gameArea').style.backgroundPosition =
+            myGlobalX + 'px 0px';
+    }, 50);
+}
+function myRestart() {
+    clearInterval(myClock);
+    myGameOver = false;
+    myVelocity = 0;
+    myObstacleSpeed = 4;
+    myPlayer().style.left = '50px';
+    myPlayer().style.top = '190px';
+    document.getElementById('myImg02').style.left = '350px';
+    document.getElementById('myImg03').style.left = '550px';
+    document.getElementById('gameMessage').innerHTML =
+        'Press SPACE or click to jump! Avoid the obstacles!';
+    myAuto();
+}
+document.addEventListener('keydown', function(event) {
+    if (event.code === 'Space' || event.code === 'ArrowUp') {
+        event.preventDefault();
+        myJumpUp();
+    }
+    if (event.code === 'ArrowRight') {
+        myMoveRight();
+    }
+    if (event.code === 'ArrowDown') {
+        myMoveDown();
+    }
+});
+document.getElementById('gameArea').addEventListener('click', function() {
+    myJumpUp();
+});
+</script>
+</body>
+</html>
