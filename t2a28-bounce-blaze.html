@@ -1,120 +1,186 @@
 <!DOCTYPE html>
-<html><head><style>
+<html>
+<head>
+<style>
   body {
-    background-repeat: repeat;
-    background-size: 80%;
+    background-color: lightblue;
+    overflow: hidden;
+    font-family: Arial;
   }
-  img {
+  .ball {
     position: absolute;
-    width: 100px;
-    height: 80px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
   }
-</style></head>
-<body id="myBody" background="myBackground01.jpg">
-<h6>Version 0.1.1-5</h6>
-<h1 align="center">t2a28-Bounce</h1><script>
-// Global variables
+  #myBall01 {
+    background: red;
+    left: 50px;
+    top: 190px;
+    z-index: 2;
+  }
+  #myBall02 {
+    background: blue;
+    left: 350px;
+    top: 390px;
+    z-index: 1;
+  }
+  input {
+    margin: 5px;
+    padding: 7px;
+  }
+</style>
+</head>
+<body id="myBody">
+<h1 align="center">t2a28-Bounce</h1>
+<p>Use WASD or the arrow keys to move the red ball!</p>
+<script>
 let myGlobalX = 0;
 let myClock;
 let myTimer01;
 let myTimer02;
-let myHorizontalSpeed = 10;
-let myVerticalSpeed = 6;
-// Collision detection
+let mySpeed = 3;
+let keys = {};
+let startX = 50;
+let startY = 190;
+let targetX = 350;
+let targetY = 390;
 function myHitOther(my1, my2) {
-  let img1 = document.getElementById(my1);
-  let img2 = document.getElementById(my2);
-  let left1 = img1.offsetLeft;
-  let right1 = left1 + img1.offsetWidth;
-  let top1 = img1.offsetTop;
-  let bottom1 = top1 + img1.offsetHeight;
-  let left2 = img2.offsetLeft;
-  let right2 = left2 + img2.offsetWidth;
-  let top2 = img2.offsetTop;
-  let bottom2 = top2 + img2.offsetHeight;
-  return (
-    right1 >= left2 &&
-    bottom1 >= top2 &&
-    left1 <= right2 &&
-    top1 <= bottom2
-  );
+  let ball1 = document.getElementById(my1);
+  let ball2 = document.getElementById(my2);
+  let dx = ball1.offsetLeft + 25 -
+           (ball2.offsetLeft + 25);
+  let dy = ball1.offsetTop + 25 -
+           (ball2.offsetTop + 25);
+  return Math.sqrt(dx * dx + dy * dy) <= 50;
 }
-// Stop movement timers
 function myStopTimers() {
   clearInterval(myTimer01);
   clearInterval(myTimer02);
 }
-// Check collisions and boundaries
+function myResetLevel() {
+  let ball1 = document.getElementById('myBall01');
+  let ball2 = document.getElementById('myBall02');
+  ball1.style.left = startX + 'px';
+  ball1.style.top = startY + 'px';
+  let maxX = window.innerWidth - 50;
+  let maxY = window.innerHeight - 50;
+  do {
+    targetX = Math.random() * maxX;
+    targetY = Math.random() * maxY;
+  } while (
+    Math.abs(targetX - startX) < 100 &&
+    Math.abs(targetY - startY) < 100
+  );
+  ball2.style.left = targetX + 'px';
+  ball2.style.top = targetY + 'px';
+  keys = {};
+}
 function myCheckHit() {
-  let myImg = document.getElementById('myImg01');
-  // YOU WIN!
-  if (myHitOther('myImg01', 'myImg02')) {
+  let ball = document.getElementById('myBall01');
+  if (myHitOther('myBall01', 'myBall02')) {
     myStopTimers();
-    alert('You Win, now go to the next level');
-    myImg.style.left = '20px';
-    location.href = 'https://www.google.ca';
+    alert('You Win! Level resetting!');
+    myResetLevel();
     return;
   }
-  // Window boundaries
-  let maxX = window.innerWidth - myImg.offsetWidth;
-  let maxY = window.innerHeight - myImg.offsetHeight;
-  let currentX = myImg.offsetLeft;
-  let currentY = myImg.offsetTop;
-  // Far right bounce
-  if (currentX >= maxX) {
-    myImg.style.left = maxX + 'px';
-    myHorizontalSpeed = -Math.abs(myHorizontalSpeed);
+  let maxX = window.innerWidth - 50;
+  let maxY = window.innerHeight - 50;
+  let x = ball.offsetLeft;
+  let y = ball.offsetTop;
+  if (x <= 0) {
+    ball.style.left = '0px';
   }
-  // Far left bounce
-  if (currentX <= 0) {
-    myImg.style.left = '0px';
-    myHorizontalSpeed = Math.abs(myHorizontalSpeed);
+  if (x >= maxX) {
+    ball.style.left = maxX + 'px';
   }
-  // Bottom bounce
-  if (currentY >= maxY) {
-    myImg.style.top = maxY + 'px';
-    myVerticalSpeed = -Math.abs(myVerticalSpeed);
+  if (y <= 0) {
+    ball.style.top = '0px';
   }
-  // Top bounce
-  if (currentY <= 0) {
-    myImg.style.top = '0px';
-    myVerticalSpeed = Math.abs(myVerticalSpeed);
+  if (y >= maxY) {
+    ball.style.top = maxY + 'px';
   }
 }
-// Move horizontally
+function myKeyboardMove() {
+  let ball = document.getElementById('myBall01');
+  let x = ball.offsetLeft;
+  let y = ball.offsetTop;
+  if (keys['w'] || keys['arrowup']) {
+    y -= mySpeed;
+  }
+  if (keys['s'] || keys['arrowdown']) {
+    y += mySpeed;
+  }
+  if (keys['a'] || keys['arrowleft']) {
+    x -= mySpeed;
+  }
+  if (keys['d'] || keys['arrowright']) {
+    x += mySpeed;
+  }
+  let maxX = window.innerWidth - 50;
+  let maxY = window.innerHeight - 50;
+  ball.style.left = Math.max(0, Math.min(maxX, x)) + 'px';
+  ball.style.top = Math.max(0, Math.min(maxY, y)) + 'px';
+  myCheckHit();
+}
+document.addEventListener('keydown', function(event) {
+  let key = event.key.toLowerCase();
+  if ([
+    'w', 'a', 's', 'd',
+    'arrowup', 'arrowdown',
+    'arrowleft', 'arrowright'
+  ].includes(key)) {
+    event.preventDefault();
+    keys[key] = true;
+  }
+});
+document.addEventListener('keyup', function(event) {
+  keys[event.key.toLowerCase()] = false;
+});
+function myStartKeyboard() {
+  myStopTimers();
+  myTimer01 = setInterval(function() {
+    myKeyboardMove();
+  }, 20);
+}
 function myMoveRight() {
   myStopTimers();
   myTimer01 = setInterval(function() {
-    let myImg = document.getElementById('myImg01');
-    myImg.style.left =
-      (myImg.offsetLeft + myHorizontalSpeed) + 'px';
+    let ball = document.getElementById('myBall01');
+    let x = ball.offsetLeft + 3;
+    let y = ball.offsetTop + 3;
+    if (x >= window.innerWidth - 50 || x <= 0) {
+      mySpeed = -mySpeed;
+    }
+    if (y >= window.innerHeight - 50 || y <= 0) {
+      mySpeed = -mySpeed;
+    }
+    ball.style.left = Math.max(0, Math.min(window.innerWidth - 50, x)) + 'px';
+    ball.style.top = Math.max(0, Math.min(window.innerHeight - 50, y)) + 'px';
     myCheckHit();
-  }, 50);
+  }, 30);
 }
-// Move vertically
-function myMoveDown() {
-  myStopTimers();
-  myTimer02 = setInterval(function() {
-    let myImg = document.getElementById('myImg01');
-    myImg.style.top =
-      (myImg.offsetTop + myVerticalSpeed) + 'px';
-    myCheckHit();
-  }, 50);
-}
-// Move background left
 function myBackgroundLeft() {
   clearInterval(myClock);
   myClock = setInterval(function() {
-    myGlobalX -= 5;
+    myGlobalX -= 2;
     document.getElementById('myBody')
       .style.backgroundPosition = myGlobalX + 'px 0px';
-
   }, 100);
 }
+function myStopAll() {
+  myStopTimers();
+  clearInterval(myClock);
+  keys = {};
+}
+myStartKeyboard();
 </script>
-<input type="button" value="Auto Background Left" onclick="myBackgroundLeft()">
+<input type="button" value="Activate WASD Controls" onclick="myStartKeyboard()">
 <input type="button" value="Auto Right" onclick="myMoveRight()">
-<input type="button" value="Auto Down" onclick="myMoveDown()">
-<img id="myImg01" src="myImgNew.jpg" style="left:50px; top:190px; z-index:2;">
-<img id="myImg02" src="myImgNew.jpg" style="left:350px; top:390px; z-index:1;">
-</body></html>
+<input type="button" value="Background Left" onclick="myBackgroundLeft()">
+<input type="button" value="Reset Level" onclick="myStopAll(); myResetLevel()">
+<input type="button"value= "Stop" onclick="myStopAll()">
+<div id="myBall01" class="ball"></div>
+<div id="myBall02" class="ball"></div>
+</body>
+</html>
